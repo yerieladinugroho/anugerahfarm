@@ -1,23 +1,23 @@
 /**
  * Service Worker PWA — Anugerah Farm (Toko Bibit Tanaman, Pati)
- * Mendukung akses cepat, penyimpanan cache aset aplikasi, dan penggunaan saat offline.
+ * Mendukung instalasi APP di Windows & Android serta akses saat offline.
  */
 
-const CACHE_NAME = 'anugerah-farm-pwa-v1';
+const CACHE_NAME = 'anugerah-farm-pwa-v3';
 
-// Daftar aset lokal utama (mendukung baik nama file index.html maupun anugerah_farm.html di GitHub)
 const CORE_ASSETS = [
   './',
-  './anugerah_farm.html',
   './index.html',
-  './manifest.json'
+  './anugerah_farm.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
-// 1. Tahap Instalasi: Menyimpan berkas inti ke dalam cache secara aman
+// 1. Tahap Instalasi: Menyimpan berkas inti aplikasi ke dalam cache
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      // Menggunakan Promise.allSettled agar instalasi tetap berhasil meskipun salah satu nama file HTML tidak ada
       await Promise.allSettled(
         CORE_ASSETS.map((url) =>
           cache.add(new Request(url, { cache: 'reload' })).catch(() => null)
@@ -28,7 +28,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// 2. Tahap Aktivasi: Membersihkan cache versi lama agar penyimpanan tetap bersih
+// 2. Tahap Aktivasi: Menghapus cache lama agar tidak menumpuk
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) =>
@@ -42,17 +42,14 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// 3. Tahap Pengambilan Data (Fetch): Network-First untuk halaman & Cache-First/Revalidate untuk aset
+// 3. Tahap Pengambilan Data (Fetch): Online diutamakan, otomatis pakai cache jika offline
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-
-  // Hanya tangani permintaan GET
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Strategi Navigasi Halaman (HTML): Utamakan jaringan terbaru, gunakan cache jika offline
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -64,11 +61,10 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(async () => {
-          const cachedExact = await caches.match(request);
-          if (cachedExact) return cachedExact;
           return (
-            (await caches.match('./anugerah_farm.html')) ||
+            (await caches.match(request)) ||
             (await caches.match('./index.html')) ||
+            (await caches.match('./anugerah_farm.html')) ||
             (await caches.match('./'))
           );
         })
@@ -76,7 +72,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strategi Aset Pendukung (Manifest, Tailwind CDN, Google Fonts): Cache dengan pembaruan latar belakang
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
       const fetchPromise = fetch(request)
@@ -94,7 +89,6 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Mendukung pembaruan instan saat versi baru Service Worker tersedia
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
