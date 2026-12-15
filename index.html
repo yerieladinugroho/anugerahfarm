@@ -213,16 +213,7 @@
         </form>
 
         <!-- Isi Cepat Akun Demo -->
-        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-          <div class="text-xs font-extrabold uppercase text-slate-500 dark:text-slate-400">Isi Cepat Akun Demo:</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button type="button" onclick="fillDemoLogin('admin', 'admin123')"
-              data-tip-title="Isi Otomatis Akun Admin"
-              data-tip-badge="Admin"
-              data-tip-desc="Mengisi username 'admin' dan sandi 'admin123' untuk mencoba akses penuh pemilik usaha."
-              class="p-3 rounded-2xl border-2 border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500 hover:text-white text-left transition">
-              <div class="text-xs font-black uppercase">Akun Admin</div>
-              <div class="text-xs opacity-85 font-bold">admin / admin123</div>
+      
             </button>
 
             <button type="button" onclick="fillDemoLogin('karyawan', 'kasir123')"
@@ -444,8 +435,8 @@
         hoverTipsEnabled: true
       },
       users: [
-        { id: 'u-admin', name: 'Pak Budi (Pemilik)', username: 'admin', password: 'admin123', role: 'admin' },
-        { id: 'u-staff', name: 'Mbak Sari (Kasir)', username: 'karyawan', password: 'kasir123', role: 'karyawan' }
+        { id: 'u-admin', name: 'Bos Toko', username: 'admin', password: '181667', role: 'admin' },
+        { id: 'u-staff', name: 'Kasir', username: 'kasir', password: '888888', role: 'karyawan' }
       ],
       seeds: [
         { id: 's1', name: 'Cabai ORI', category: 'Cabai', stockTray: 24, stockBatang: 650, reservedTray: 0, reservedBatang: 0, priceTray: 65000, costTray: 47000, priceBatang: 700, costBatang: 480 },
@@ -857,12 +848,7 @@
     /* =======================================================================
        7. AUTENTIKASI LOGIN & PEMBEDAAN HAK AKSES ADMIN VS KARYAWAN
        ======================================================================= */
-    function fillDemoLogin(username, password) {
-      const uEl = document.getElementById('login-username');
-      const pEl = document.getElementById('login-password');
-      if (uEl) uEl.value = username;
-      if (pEl) pEl.value = password;
-    }
+   
 
     function handleLoginSubmit(e) {
       e.preventDefault();
